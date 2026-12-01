@@ -1,0 +1,26 @@
+
+# Frontend dependencies
+Frontend/node_modules/
+
+# Backend dependencies
+Backend/node_modules/
+
+# Backend environment variables
+Backend/.env
+
+# Python virtual environment
+Backend/.venv/
+Backend/venv/
+.venv/
+venv/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+
+# Build files
+Frontend/dist/
+Backend/dist/
+
+# IDE files
+.vscode/
