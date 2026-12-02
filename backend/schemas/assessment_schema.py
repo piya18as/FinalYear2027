@@ -4,6 +4,7 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 
 class BaseAssessmentCreate(BaseModel):
     user_id: Optional[str] = None
+    age: Optional[float] = Field(default=None, ge=1, le=120)
     sex: Literal["M", "F"]
     weight: float = Field(..., gt=0, le=500)
     height: float = Field(..., gt=0, le=3.0)
@@ -14,6 +15,9 @@ class BaseAssessmentCreate(BaseModel):
         ...,
         pattern=r"^\s*\d{2,3}\s*/\s*\d{2,3}\s*$",
     )
+    total_cholesterol: Optional[float] = Field(default=None, gt=0, le=1000)
+    hdl: Optional[float] = Field(default=None, gt=0, le=300)
+    fasting_blood_sugar: Optional[float] = Field(default=None, gt=0, le=1000)
     diabetes: Literal["Y", "N"]
     smoking_status: Literal["Y", "N"]
     physical_activity: Literal["Low", "Moderate", "High"]

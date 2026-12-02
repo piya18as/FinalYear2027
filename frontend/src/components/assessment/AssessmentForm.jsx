@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 
 const initialValues = {
+  age: '',
   sex: '',
   weight: '',
   height: '',
@@ -21,6 +22,9 @@ const initialValues = {
   pregnancyStatus: '',
   abdominalCircumference: '',
   bloodPressure: '',
+  totalCholesterol: '',
+  hdl: '',
+  fastingBloodSugar: '',
   diabetes: '',
   smokingStatus: '',
   physicalActivity: '',
@@ -112,6 +116,7 @@ function AssessmentForm({
 
     const payload = {
       user_id: user?.id || null,
+      age: values.age !== '' ? Number(values.age) : null,
       sex: values.sex,
       weight: Number(values.weight),
       height: Number(values.height),
@@ -119,6 +124,13 @@ function AssessmentForm({
       pregnancy_status: values.sex === 'F' ? values.pregnancyStatus : null,
       abdominal_circumference: Number(values.abdominalCircumference),
       blood_pressure: values.bloodPressure.trim(),
+      total_cholesterol:
+        values.totalCholesterol !== '' ? Number(values.totalCholesterol) : null,
+      hdl: values.hdl !== '' ? Number(values.hdl) : null,
+      fasting_blood_sugar:
+        values.fastingBloodSugar !== ''
+          ? Number(values.fastingBloodSugar)
+          : null,
       diabetes: values.diabetes,
       smoking_status: values.smokingStatus,
       physical_activity: values.physicalActivity,
@@ -230,6 +242,27 @@ function AssessmentForm({
             </div>
 
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              <div>
+                <label
+                  htmlFor="age"
+                  className="mb-2 block text-sm font-semibold text-slate-700"
+                >
+                  Age (years, optional)
+                </label>
+                <input
+                  id="age"
+                  name="age"
+                  type="number"
+                  min={1}
+                  max={120}
+                  step="1"
+                  value={values.age}
+                  onChange={handleChange}
+                  placeholder="e.g. 45"
+                  className={inputClass}
+                />
+              </div>
+
               <div>
                 <label
                   htmlFor="sex"
@@ -503,6 +536,69 @@ function AssessmentForm({
                   ))}
                 </select>
               </div>
+
+              <div>
+                <label
+                  htmlFor="totalCholesterol"
+                  className="mb-2 block text-sm font-semibold text-slate-700"
+                >
+                  Total Cholesterol (mg/dL, optional)
+                </label>
+                <input
+                  id="totalCholesterol"
+                  name="totalCholesterol"
+                  type="number"
+                  min={1}
+                  max={1000}
+                  step="0.1"
+                  value={values.totalCholesterol}
+                  onChange={handleChange}
+                  placeholder="e.g. 195"
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="hdl"
+                  className="mb-2 block text-sm font-semibold text-slate-700"
+                >
+                  HDL Cholesterol (mg/dL, optional)
+                </label>
+                <input
+                  id="hdl"
+                  name="hdl"
+                  type="number"
+                  min={1}
+                  max={300}
+                  step="0.1"
+                  value={values.hdl}
+                  onChange={handleChange}
+                  placeholder="e.g. 52"
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="fastingBloodSugar"
+                  className="mb-2 block text-sm font-semibold text-slate-700"
+                >
+                  Fasting Blood Sugar (mg/dL, optional)
+                </label>
+                <input
+                  id="fastingBloodSugar"
+                  name="fastingBloodSugar"
+                  type="number"
+                  min={1}
+                  max={1000}
+                  step="0.1"
+                  value={values.fastingBloodSugar}
+                  onChange={handleChange}
+                  placeholder="e.g. 98"
+                  className={inputClass}
+                />
+              </div>
             </div>
           </section>
 
@@ -510,8 +606,9 @@ function AssessmentForm({
             <ShieldCheck className="mt-0.5 shrink-0 text-amber-700" size={21} />
             <p className="text-sm leading-6 text-amber-900">
               Submitting this form saves your assessment to MongoDB via the
-              FastAPI backend. ML risk scoring is not active yet, so no medical
-              prediction will be generated.
+              FastAPI backend. Heart disease assessments run the trained ML
+              pipeline and SHAP explainability; diabetes ML scoring will be
+              activated once a diabetes model is integrated.
             </p>
           </div>
 
@@ -568,6 +665,76 @@ function AssessmentForm({
                 </p>
               </div>
             </div>
+
+            {apiResult.prediction_available && apiResult.result && (
+              <div className="mt-5 space-y-4 rounded-xl border border-teal-200 bg-white p-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      ML Risk Prediction ({apiResult.result.model_name || 'Model'})
+                    </p>
+                    <p className="mt-1 text-2xl font-bold text-slate-900">
+                      {apiResult.result.prediction} RISK
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl bg-teal-50 px-4 py-2 text-right">
+                    <p className="text-xs text-teal-700">High-Risk Probability</p>
+                    <p className="text-lg font-bold text-teal-900">
+                      {(apiResult.result.risk_probability * 100).toFixed(1)}%
+                    </p>
+                  </div>
+                </div>
+
+                {apiResult.result.class_probabilities && (
+                  <div className="grid grid-cols-3 gap-3">
+                    {Object.entries(apiResult.result.class_probabilities).map(
+                      ([label, prob]) => (
+                        <div
+                          key={label}
+                          className="rounded-lg border border-slate-100 bg-slate-50 p-3 text-center"
+                        >
+                          <p className="text-xs font-medium text-slate-500">
+                            {label}
+                          </p>
+                          <p className="mt-1 text-sm font-bold text-slate-800">
+                            {(prob * 100).toFixed(1)}%
+                          </p>
+                        </div>
+                      )
+                    )}
+                  </div>
+                )}
+
+                {apiResult.result.explanation?.top_features?.length > 0 && (
+                  <div>
+                    <h4 className="text-sm font-semibold text-slate-800">
+                      Top Contributing Factors ({apiResult.result.explanation.method})
+                    </h4>
+                    <div className="mt-2 space-y-2">
+                      {apiResult.result.explanation.top_features.map((item) => (
+                        <div
+                          key={item.feature}
+                          className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-sm"
+                        >
+                          <span className="font-medium text-slate-700">
+                            {item.feature}
+                          </span>
+                          <span
+                            className={`font-mono font-semibold ${
+                              item.impact >= 0 ? 'text-rose-600' : 'text-teal-700'
+                            }`}
+                          >
+                            {item.impact >= 0 ? '+' : ''}
+                            {item.impact}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
 
             <div className="mt-5 rounded-xl border border-teal-100 bg-white p-4">
               <h3 className="font-semibold text-slate-800">

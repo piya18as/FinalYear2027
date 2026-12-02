@@ -12,7 +12,11 @@ class HeartAssessmentCreate(BaseAssessmentCreate):
 class HeartAssessmentResult(BaseModel):
     prediction: str
     risk_probability: float = Field(..., ge=0, le=1)
+    confidence: Optional[float] = Field(default=None, ge=0, le=1)
+    class_probabilities: Optional[dict[str, float]] = None
     explanation: Optional[dict] = None
+    imputed_fields: list[str] = Field(default_factory=list)
+    model_name: Optional[str] = None
 
 
 class HeartAssessmentInDB(BaseModel):

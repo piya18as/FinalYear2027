@@ -30,6 +30,7 @@ def get_assessment_history(request: Request, user_id: Optional[str] = None):
             "prediction_available": record.get(
                 "prediction_available", False
             ),
+            "result": record.get("result"),
             "created_at": record.get("created_at")
         })
 

@@ -14,11 +14,16 @@ from routes.diabetes_routes import router as diabetes_router
 from routes.heart_routes import router as heart_router
 from routes.history_routes import router as history_router
 from routes.conversation_routes import router as conversation_router
+from services.ml_pipeline import cvd_model_service
 
-# Connect to MongoDB when the application starts
+# Connect to MongoDB and preload ML models when the application starts
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.db = connect_to_mongodb()
+    try:
+        cvd_model_service.load()
+    except Exception as exc:
+        print(f"Warning: Could not preload CVD model: {exc}")
 
     yield
 
